@@ -30,7 +30,7 @@ data:
           # rtsp://user:pass@host URL on timeouts. Passwords may contain "@", so match greedily
           # up to the last "@" in the token. "$$" is Vector's escape for a literal "$".
           if is_string(.message) {
-            .message = replace(.message, r'(rtsps?://[^:/\s@]+):\S+@', "$${1}:[REDACTED]@")
+            .message = replace!(.message, r'(rtsps?://[^:/\s@]+):\S+@', "$${1}:[REDACTED]@")
           }
 
           .cluster_name = "endurance"

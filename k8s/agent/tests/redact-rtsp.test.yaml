@@ -1,0 +1,31 @@
+# Run: extract agent.yaml from ../configmap.yaml, then
+#   vector test agent.yaml redact-rtsp.test.yaml
+tests:
+  - name: rtsp credentials are redacted (password containing @)
+    inputs:
+      - insert_at: enrich_metadata
+        type: log
+        log_fields:
+          message: "go2rtc: dial rtsp://admin:p@ss:w0rd@10.0.0.50:554/stream timeout"
+          kubernetes.pod_namespace: frigate
+          kubernetes.pod_labels.app: frigate
+    outputs:
+      - extract_from: enrich_metadata
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.message, "go2rtc: dial rtsp://admin:[REDACTED]@10.0.0.50:554/stream timeout")
+  - name: normal message is unchanged
+    inputs:
+      - insert_at: enrich_metadata
+        type: log
+        log_fields:
+          message: "GET /healthz 200 in 3ms"
+          kubernetes.pod_namespace: frigate
+          kubernetes.pod_labels.app: frigate
+    outputs:
+      - extract_from: enrich_metadata
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.message, "GET /healthz 200 in 3ms")
