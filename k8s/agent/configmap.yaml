@@ -26,6 +26,13 @@ data:
         inputs:
           - kubernetes_logs
         source: |
+          # Never ship camera credentials to Loki/New Relic: go2rtc logs the full
+          # rtsp://user:pass@host URL on timeouts. Passwords may contain "@", so match greedily
+          # up to the last "@" in the token. "$$" is Vector's escape for a literal "$".
+          if is_string(.message) {
+            .message = replace!(.message, r'(rtsps?://[^:/\s@]+):\S+@', "$${1}:[REDACTED]@")
+          }
+
           .cluster_name = "endurance"
 
           .namespace       = to_string(.kubernetes.pod_namespace)       ?? "unknown"
